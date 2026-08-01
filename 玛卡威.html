@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>玛卡威网页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 40px 15px;
+            position: relative;
+            background: #030714;
+        }
+        /* 粒子画布铺满全屏底层 */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* 顶部头部区域 */
+        .header-box {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        /* 顶部大圆头像 */
+        .top-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 4px solid #ff7822;
+            box-shadow: 0 0 20px #ff782288;
+            overflow: hidden;
+            margin: 0 auto 16px;
+        }
+        .top-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .header-title {
+            font-size: 36px;
+            color: #ff8820;
+            letter-spacing: 3px;
+            text-shadow: 0 0 12px #ff7822;
+        }
+
+        /* 两个按钮一行并排、居中，手机也保持两列并排 */
+        .top-btn-wrap {
+            max-width: 400px;
+            margin: 0 auto 60px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        /* 手机端不再改成单列，始终两按钮并排 */
+        @media (max-width: 768px) {
+            .top-btn-wrap {
+                grid-template-columns: repeat(2, 1fr);
+                max-width: 100%;
+                padding: 0 10px;
+            }
+            .header-title {
+                font-size: 26px;
+            }
+            .top-avatar {
+                width: 110px;
+                height: 110px;
+            }
+        }
+
+        /* 橙色渐变透明按钮 */
+        .link-btn {
+            padding: 16px 6px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 120, 34, 0.35);
+            background: linear-gradient(135deg, rgba(70, 30, 0, 0.35), rgba(200, 90, 0, 0.3));
+            color: #ff8820;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(4px);
+        }
+        .link-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 18px rgba(255, 120, 34, 0.55);
+            background: linear-gradient(135deg, rgba(70, 30, 0, 0.55), rgba(200, 90, 0, 0.45));
+        }
+
+        /* 卡片区域 两列并排 */
+        .card-wrap {
+            max-width: 900px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+        @media (max-width: 600px) {
+            .card-wrap {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 卡片样式，无按钮 */
+        .bike-card {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 120, 34, 0.3);
+            background: linear-gradient(135deg, rgba(50, 35, 0, 0.3), rgba(120, 60, 0, 0.2));
+            backdrop-filter: blur(6px);
+            transition: 0.3s ease;
+            cursor: default;
+        }
+        .bike-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 0 24px rgba(255, 120, 34, 0.5);
+        }
+        .card-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+            filter: sepia(40%) brightness(0.9);
+        }
+        .card-body {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .card-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #ff7822;
+            flex-shrink: 0;
+        }
+        .card-text h3 {
+            color: #ff8820;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        .card-text p {
+            color: #ffb066;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- 头部头像标题 -->
+    <div class="header-box">
+        <div class="top-avatar">
+            <img src="MO.jpg" alt="俱乐部头像">
+        </div>
+        <h1 class="header-title">MOAOZ-玛卡威</h1>
+    </div>
+
+    <!-- 两个按钮电脑、手机都横向并排 -->
+    <div class="top-btn-wrap">
+        <div class="link-btn" data-link="M前叉.html">前叉</div>
+        <div class="link-btn" data-link="M后胆.html">后胆</div>
+    </div>
+
+    <!-- 仅两张卡片 -->
+    <div class="card-wrap">
+        <div class="bike-card">
+            <img class="card-img" src="MO.png" alt="越野山地车">
+            <div class="card-body">
+                <img class="card-avatar" src="MO.jpg">
+                <div class="card-text">
+                    <h3>MOAOZ-玛卡威</h3>
+                    <p>专制作自行车前减震与后减震配件</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 按钮跳转JS -->
+    <script>
+        const btns = document.querySelectorAll('.link-btn');
+        btns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const url = this.getAttribute('data-link');
+                window.open(url, '_blank');
+            })
+        })
+    </script>
+
+    <!-- 橙色粒子背景JS -->
+    <script>
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        const particleCount = 120;
+        // 全部橙色粒子色系
+        const colors = ['#ff8820', '#ff7822', '#663300'];
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.radius = Math.random() * 0.7 + 0.3;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.speedX = (Math.random() - 0.5) * 1;
+                this.speedY = (Math.random() - 0.5) * 1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > width) this.speedX *= -1;
+                if (this.y < 0 || this.y > height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function drawLines() {
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a + 1; b < particles.length; b++) {
+                    const dx = particles[a].x - particles[b].x;
+                    const dy = particles[a].y - particles[b].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 130) {
+                        ctx.beginPath();
+                        // 橙色连线
+                        ctx.strokeStyle = `rgba(255, 120, 34, ${0.25 - dist / 500})`;
+                        ctx.lineWidth = 0.4;
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            drawLines();
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>

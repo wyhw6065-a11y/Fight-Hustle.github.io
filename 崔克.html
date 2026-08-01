@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TREK-崔克车型展示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 40px 15px;
+            position: relative;
+            background: #030714;
+        }
+        /* 粒子画布铺满全屏底层 */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* 顶部头部区域 */
+        .header-box {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        /* 顶部大圆头像 */
+        .top-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 4px solid #ffcc44;
+            box-shadow: 0 0 20px #ffcc4488;
+            overflow: hidden;
+            margin: 0 auto 16px;
+        }
+        .top-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .header-title {
+            font-size: 36px;
+            color: #ffd700;
+            letter-spacing: 3px;
+            text-shadow: 0 0 12px #ffcc44;
+        }
+
+        /* 第一块：顶部6个按钮区域 */
+        .top-btn-wrap {
+            max-width: 1100px;
+            margin: 0 auto 40px;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px;
+        }
+        /* 输入框容器 */
+        .input-wrap {
+            max-width: 800px;
+            margin: 0 auto 60px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+        /* 半透明输入框样式 */
+        .trans-input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 204, 68, 0.35);
+            background: rgba(60, 45, 0, 0.25);
+            backdrop-filter: blur(5px);
+            color: #ffd700;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .trans-input::placeholder {
+            color: rgba(255, 220, 120, 0.6);
+        }
+        .trans-input:focus {
+            border-color: #ffcc44;
+            box-shadow: 0 0 16px rgba(255, 204, 68, 0.4);
+            background: rgba(60, 45, 0, 0.4);
+        }
+
+        /* 手机端适配 */
+        @media (max-width: 768px) {
+            .top-btn-wrap {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .input-wrap {
+                grid-template-columns: 1fr;
+            }
+            .header-title {
+                font-size: 26px;
+            }
+            .top-avatar {
+                width: 110px;
+                height: 110px;
+            }
+        }
+
+        /* 黑金渐变透明按钮 */
+        .link-btn {
+            padding: 16px 6px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 204, 68, 0.35);
+            background: linear-gradient(135deg, rgba(60, 40, 0, 0.35), rgba(200, 140, 0, 0.3));
+            color: #ffd700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(4px);
+        }
+        .link-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 18px rgba(255, 204, 68, 0.55);
+            background: linear-gradient(135deg, rgba(60, 40, 0, 0.55), rgba(200, 140, 0, 0.45));
+        }
+
+        /* 第二块：6张图文卡片区域 */
+        .card-wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        @media (max-width: 992px) {
+            .card-wrap {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 600px) {
+            .card-wrap {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 黑金卡片样式，无点击跳转 */
+        .bike-card {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 204, 68, 0.3);
+            background: linear-gradient(135deg, rgba(50, 35, 0, 0.3), rgba(120, 80, 0, 0.2));
+            backdrop-filter: blur(6px);
+            transition: 0.3s ease;
+            cursor: default;
+        }
+        .bike-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 0 24px rgba(255, 204, 68, 0.5);
+        }
+        .card-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+            /* 黑金图片滤镜 */
+            filter: sepia(30%) brightness(0.9);
+        }
+        .card-body {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .card-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #ffcc44;
+            flex-shrink: 0;
+        }
+        .card-text h3 {
+            color: #ffd700;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        .card-text p {
+            color: #ffdd88;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子网格背景画布 -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- 页面顶部：头像+俱乐部标题 -->
+    <div class="header-box">
+        <div class="top-avatar">
+            <img src="TREK.jpg" alt="俱乐部头像">
+        </div>
+        <h1 class="header-title">TREK-崔克</h1>
+    </div>
+
+
+
+    <!-- 6张纯展示车型卡片，无跳转 -->
+    <div class="card-wrap">
+        <!-- 卡片1 -->
+        <div class="bike-card">
+            <img class="card-img" src="tr1.png" alt="越野山地车">
+            <div class="card-body">
+                <img class="card-avatar" src="TREK.jpg">
+                <div class="card-text">
+                    <h3>TREK-SLASH 8</h3>
+                    <p>轻量耐力软尾山地车</p>
+                    <p>¥33800</p>
+                </div>
+            </div>
+          </div>
+             <div class="bike-card">
+            <img class="card-img" src="tr2.png" alt="越野山地车">
+            <div class="card-body">
+                <img class="card-avatar" src="TREK.jpg">
+                <div class="card-text">
+                    <h3>TREK-FUEL EX 9.8 XT Di2</h3>
+                    <p>软尾山地车</p>
+                    <p>¥52800</p>
+                </div>
+            </div>
+        </div>
+                <div class="bike-card">
+            <img class="card-img" src="tr3.png" alt="越野山地车">
+            <div class="card-body">
+                <img class="card-avatar" src="TREK.jpg">
+                <div class="card-text">
+                    <h3>TREK-FUEL EX 8</h3>
+                    <p>轻量耐力软尾山地车</p>
+                    <p>¥35800</p>
+                </div>
+            </div>
+        </div>
+                <div class="bike-card">
+            <img class="card-img" src="tr4.png" alt="越野山地车">
+            <div class="card-body">
+                <img class="card-avatar" src="TREK.jpg">
+                <div class="card-text">
+                    <h3>TREK-FUEL EX 9.8 GX AXS</h3>
+                    <p>竞赛级软尾山地车</p>
+                    <p>¥39600</p>
+                </div>
+            </div>
+        </div>
+                <div class="bike-card">
+            <img class="card-img" src="tr5.png" alt="越野山地车">
+            <div class="card-body">
+                <img class="card-avatar" src="TREK.jpg">
+                <div class="card-text">
+                    <h3>TREK-SUPERCALIBER SL 9.7 GX AXS</h3>
+                    <p>软尾山地车</p>
+                    <p>¥45800</p>
+                </div>
+            </div>
+        </div>
+        <div class="bike-card">
+            <img class="card-img" src="tr6.png" alt="越野山地车">
+            <div class="card-body">
+                <img class="card-avatar" src="TREK.jpg">
+                <div class="card-text">
+                    <h3>TREK-TOP FUEL 9.8 XT Di2</h3>
+                    <p>竞赛级软尾山地车</p>
+                    <p>¥52800</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bike-card">
+            <img class="card-img" src="tr7.png" alt="越野山地车">
+            <div class="card-body">
+                <img class="card-avatar" src="TREK.jpg">
+                <div class="card-text">
+                    <h3>TREK-TOP FUEL 8</h3>
+                    <p>竞赛级软尾山地车</p>
+                    <p>¥29800</p>
+                </div>
+            </div>
+          </div>
+        <div class="bike-card">
+            <img class="card-img" src="tr8.png" alt="越野山地车">
+            <div class="card-body">
+                <img class="card-avatar" src="TREK.jpg">
+                <div class="card-text">
+                    <h3>TREK-SUPERCALIBER SL 9.6</h3>
+                    <p>竞赛级软尾山地车</p>
+                    <p>¥32800</p>
+                </div>
+            </div>
+       
+       
+
+    <!-- 按钮点击跳转JS（仅作用于顶部按钮，卡片无逻辑） -->
+    <script>
+        const btns = document.querySelectorAll('.link-btn');
+        btns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const url = this.getAttribute('data-link');
+                window.open(url, '_blank');
+        })
+        })
+    </script>
+
+    <!-- 金色粒子网格背景JS -->
+    <script>
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        const particleCount = 120;
+        // 全套金色粒子色系
+        const colors = ['#ffd700', '#ffcc44', '#664400'];
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+         }
+         window.addEventListener('resize', resizeCanvas);
+         resizeCanvas();
+         // 微小粒子圆点
+         class Particle {
+             constructor() {
+                 this.x = Math.random() * width;
+                 this.y = Math.random() * height;
+                 this.radius = Math.random() * 0.7 + 0.3;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.speedX = (Math.random() - 0.5) * 1;
+                  this.speedY = (Math.random() - 0.5) * 1;
+              }
+            update() {
+                  this.x += this.speedX;
+                  this.y += this.speedY;
+                  if (this.x < 0 || this.x > width) this.speedX *= -1;
+                  if (this.y < 0 || this.y > height) this.speedY *= -1;
+              }
+              draw() {
+                  ctx.beginPath();
+                  ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                  ctx.fillStyle = this.color;
+                  ctx.fill();
+              }
+          }
+          function initParticles() {
+              particles = [];
+              for (let i = 0; i < particleCount; i++) {
+                  particles.push(new Particle());
+              }
+          }
+          initParticles();
+          // 金色粒子连线网格
+          function drawLines() {
+              for (let a = 0; a < particles.length; a++) {
+                  for (let b = a + 1; b < particles.length; b++) {
+                      const dx = particles[a].x - particles[b].x;
+                      const dy = particles[a].y - particles[b].y;
+                      const dist = Math.sqrt(dx * dx + dy * dy);
+                      if (dist < 130) {
+                          ctx.beginPath();
+                          ctx.strokeStyle = `rgba(255, 204, 68, ${0.25 - dist / 500})`;
+                          ctx.lineWidth = 0.4;
+                          ctx.moveTo(particles[a].x, particles[a].y);
+                          ctx.lineTo(particles[b].x, particles[b].y);
+                          ctx.stroke();
+                      }
+                  }
+              }
+          }
+          function animate() {
+              ctx.clearRect(0, 0, width, height);
+              particles.forEach(p => {
+                  p.update();
+                  p.draw();
+                  });
+              drawLines();
+              requestAnimationFrame(animate);
+          }
+          animate();
+      </script>
+  </body>
+  </html>
+                 

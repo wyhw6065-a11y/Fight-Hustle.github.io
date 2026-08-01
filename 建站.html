@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FH集团建站系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-weight: 600;
+            position: relative;
+        }
+        
+        h1::after {
+            content: "";
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            margin: 15px auto;
+            border-radius: 3px;
+        }
+        
+        h6 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #e74c3c;
+            font-size: 0.9rem;
+        }
+        
+        .upload-area {
+            border: 2px dashed #3498db;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        .upload-area:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .upload-area p {
+            margin-bottom: 15px;
+            color: #7f8c8d;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 3px 10px rgba(52, 152, 219, 0.2);
+        }
+        
+        .upload-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .url-display {
+            word-break: break-all;
+            margin-top: 10px;
+            font-size: 14px;
+            background-color: rgba(255,255,255,0.7);
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #3498db;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 樱花飘落效果 */
+        .sakura {
+            position: fixed;
+            top: -10px;
+            z-index: -1;
+            color: #ffb6c1;
+            user-select: none;
+            pointer-events: none;
+            font-size: 1.2rem;
+            opacity: 0;
+            animation: fall linear forwards;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translate(calc(var(--random-x) * 10px), 100vh) rotate(720deg);
+                opacity: var(--random-opacity);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>FH集团建站系统</h1>
+        
+        <div class="upload-area">
+            <p>上传您的html文件</p>
+            <input type="file" id="fileInput" class="file-input" accept=".html ">
+            <button class="upload-btn" id="uploadBtn">选择文件并上传</button>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>正在上传和处理文件...</p>
+        </div>
+        
+        <div class="result" id="result">
+            <!-- 结果将在这里显示 -->
+        </div>
+    </div>
+
+    <script>
+        // 樱花飘落效果
+        function createSakura() {
+            const sakura = document.createElement('div');
+            sakura.className = 'sakura';
+            sakura.innerHTML = '❀';
+            
+            const startX = Math.random() * window.innerWidth;
+            const animationDuration = Math.random() * 10 + 10;
+            const delay = Math.random() * 5;
+            const opacity = Math.random() * 0.7 + 0.3;
+            const xVariation = Math.random() * 2 - 1;
+            
+            sakura.style.left = startX + 'px';
+            sakura.style.setProperty('--random-x', xVariation);
+            sakura.style.setProperty('--random-opacity', opacity);
+            sakura.style.animationDuration = animationDuration + 's';
+            sakura.style.animationDelay = delay + 's';
+            
+            document.body.appendChild(sakura);
+            
+            setTimeout(() => {
+                sakura.remove();
+            }, (animationDuration + delay) * 1000);
+        }
+        
+        // 初始樱花
+        for (let i = 0; i < 15; i++) {
+            createSakura();
+        }
+        
+        // 持续创建樱花
+        setInterval(createSakura, 2000);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('fileInput');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const resultDiv = document.getElementById('result');
+            const loadingDiv = document.getElementById('loading');
+            
+            uploadBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                if (fileInput.files.length > 0) {
+                    // 检查文件大小 (1MB = 1024 * 1024 bytes)
+                    if (fileInput.files[0].size > 1024 * 1024) {
+                        showError('文件大小不能超过1MB');
+                        fileInput.value = ''; // 清除选择的文件
+                        return;
+                    }
+                    
+                    // 检查文件类型
+                    if (fileInput.files[0].name.split('.').pop().toLowerCase() !== 'html') {
+                        showError('只能上传html文件');
+                        fileInput.value = ''; // 清除选择的文件
+                        return;
+                    }
+                    
+                    // 显示加载动画
+                    loadingDiv.style.display = 'block';
+                    resultDiv.style.display = 'none';
+                    
+                    // 创建FormData对象并上传文件
+                    const formData = new FormData();
+                    formData.append('Zip file', fileInput.files[0]);
+                    
+                    fetch('upload.php', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        loadingDiv.style.display = 'none';
+                        
+                        if (data.success) {
+                            showSuccess(data.message, data.url);
+                        } else {
+                            showError(data.message);
+                        }
+                    })
+                    .catch(error => {
+                        loadingDiv.style.display = 'none';
+                 
+                    });
+                }
+            });
+            
+            function showSuccess(message, url) {
+                resultDiv.className = 'result success';
+                resultDiv.innerHTML = `
+                    <h3>${message}</h3>
+                    <p>您可以通过以下链接访问您的网站:</p>
+                    <div class="url-display">${url}</div>
+                    <p>请复制此链接并保存，它将永久有效(除非文件被删除)。</p>
+                `;
+                resultDiv.style.display = 'block';
+            }
+            
+            function showError(message) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <h3>上传失败</h3>
+                    <p>${message}</p>
+                `;
+                resultDiv.style.display = 'block';
+            }
+            
+            function showInfo(message) {
+                resultDiv.className = 'result info';
+                resultDiv.innerHTML = `
+                    <h3>提示</h3>
+                    <p>${message}</p>
+                `;
+                resultDiv.style.display = 'block';
+            }
+        });
+    </script>
+<!-- 文件计数器 -->
+
+<div style="margin-top: 20px; font-size: 14px; color: #666;">
+
+    已部署网站数量: ＞1000
+</div>
+
+
+</body>
+</html>

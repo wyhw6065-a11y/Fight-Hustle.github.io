@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fox前叉</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 40px 15px;
+            position: relative;
+            /* 橙色背景 */
+            background: #ff7700;
+        }
+        /* 粒子画布铺满全屏底层 */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* 顶部头部区域 */
+        .header-box {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        /* 顶部大圆头像 橙色边框发光 */
+        .top-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 4px solid #ffaa33;
+            box-shadow: 0 0 20px #ff950088;
+            overflow: hidden;
+            margin: 0 auto 16px;
+        }
+        .top-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .header-title {
+            font-size: 36px;
+            color: #fff;
+            letter-spacing: 3px;
+            text-shadow: 0 0 12px #ff8800;
+        }
+
+        /* 卡片容器 单列竖排 加大卡片间距 gap改为40px */
+        .card-container {
+            max-width: 520px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+        /* 手机适配 */
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 26px;
+            }
+            .top-avatar {
+                width: 110px;
+                height: 110px;
+            }
+            /* 移动端卡片间距适配调小一点 */
+            .card-container {
+                gap: 30px;
+            }
+        }
+
+        /* 橙色系毛玻璃卡片 */
+        .bike-card {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 170, 50, 0.4);
+            background: linear-gradient(135deg, rgba(180, 70, 0, 0.35), rgba(255, 150, 0, 0.25));
+            backdrop-filter: blur(6px);
+            transition: 0.3s ease;
+        }
+        .bike-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 0 24px rgba(255, 140, 0, 0.6);
+            background: linear-gradient(135deg, rgba(180, 70, 0, 0.55), rgba(255, 150, 0, 0.4));
+        }
+        .card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+        .card-body {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .card-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid #ffaa33;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .card-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .card-text h3 {
+            color: #fff;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        .card-text p {
+            color: #ffe0b8;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        /* 新增卡片底部文本框样式 */
+        .card-textarea-wrap {
+            padding: 0 16px 16px;
+        }
+        .card-textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 180, 60, 0.5);
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(4px);
+            color: #fff;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+            margin-bottom: 12px;
+        }
+        .card-textarea:last-child {
+            margin-bottom: 0;
+        }
+        .card-textarea::placeholder {
+            color: #ffddaa;
+        }
+        .card-textarea:focus {
+            border-color: #ffaa33;
+            box-shadow: 0 0 8px rgba(255,160,0,0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子网格背景画布 -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- 页面顶部：头像+俱乐部标题 -->
+    <div class="header-box">
+        <div class="top-avatar">
+            <img src="foxlogo.jpg" alt="俱乐部头像">
+        </div>
+        <h1 class="header-title">FOX前叉</h1>
+    </div>
+
+    <!-- 10张竖列单列橙色主题卡片 -->
+    <div class="card-container">
+        <div class="bike-card">
+            <img class="card-img" src="32T.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="山地车俱乐部logo1.jpg"></div>
+                <div class="card-text">
+                    <h3>FOX 32 STEP-CAST</h3>
+                    <p>超轻量化XC武器</p>
+                </div>
+            </div>
+            <!-- 长文本输入框 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="仅重2.98磅(1.35kg)的超轻量化，全新FOX2017的工厂系列32Step-Cast前叉是FOX有史以来最轻的前叉，为100mm行程而造的最优化设计。直径32mm的内管，内部不仅装备FOX一贯的高质量阻尼和气弹簧系统，更以Step-Cast的叉脚设计和降低两叉筒间距，减轻了不少重量。"></textarea>
+                <textarea class="card-textarea" placeholder="·FLOAT EVOL空气弹簧
+·可选配15x110 Boost及15x100车轴·27.5及29轮径版本·100 mm避震行程
+.可选FIT4或Fit GRIP阻尼器·更坚实的锁死提高效率·可选 亮光橙 或消光黑
+·工厂(Factory)系列型号具备专利Kashima超顺滑镀层"></textarea>
+            </div>
+        </div>
+        <div class="bike-card">
+            <img class="card-img" src="32.png" alt="装备商城">
+            <div class="card-body">
+                <div class="card-avatar"><img src="山地车俱乐部logo1.jpg"></div>
+                <div class="card-text">
+                    <h3>FOX 32</h3>
+                    <p>全方位的XC越野性能</p>
+                </div>
+            </div>
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="有多种选项可供选择-包括车轴，车轮尺寸，舵管和吸震行程选项-标准前叉主体的32适合每个骑手。"></textarea>
+                <textarea class="card-textarea" placeholder=".FLOAT EVOL空气弹簧
+·轻巧的设计助你骑上每一座山峰
+·更坚实的锁死提高效率
+.FIT4或FIT GRIP阻尼器选项
+·工厂(Factory)系列配备专利Kashima超顺滑镀层"></textarea>
+            </div>
+        </div>
+        <div class="bike-card">
+            <img class="card-img" src="34T.png" alt="活动公告">
+            <div class="card-body">
+                <div class="card-avatar"><img src="山地车俱乐部logo1.jpg"></div>
+                <div class="card-text">
+                    <h3>FOX 34 STEP-CAST</h3>
+                    <p>特制120mm吸震行程超轻量级竞赛前叉</p>
+                </div>
+            </div>
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="创造新一代的比赛前叉，34 Step-Cast闪耀加拿大卑诗自行车赛，南非Cape Epic赛和各大马拉松赛道。对于想要全面高性能前叉的骑手来说，这前叉也非常完美:爬坡时轻便，对于要求苛刻的地形具有高度的能力，足够的行程可以在快速而崎岖的路线变的充满信心。"></textarea>
+                <textarea class="card-textarea" placeholder="·全新Step-Cast前叉主体
+.3.5磅/1.59公斤(27.5w/Kabolt轴)
+·与34140毫米前叉型号相同的刚度，减轻了接近0.5磅/0.23千克
+·比32mm系列的长行程前叉刚硬15%，轻0.3磅/.14kg
+·FLOAT EVOL空气弹簧
+·全新设计梯式下管,减轻重量·专用空气弹簧和阻尼调节.120mm行程
+·27.5前叉主体适合2.8"轮胎，29前叉主体适合2.6"轮胎·亮光橙或消光黑颜色选项
+·工厂(Factory)系列型号具备专利Kashima超顺滑镀层"></textarea>
+            </div>
+        </div>
+        <div class="bike-card">
+            <img class="card-img" src="34.png" alt="新手教程">
+            <div class="card-body">
+                <div class="card-avatar"><img src="山地车俱乐部logo1.jpg"></div>
+                <div class="card-text">
+                    <h3>FOX 34</h3>
+                    <p>全能林道表现</p>
+                </div>
+            </div>
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="为进取的越野骑手而设计，工厂(Factory)系列的34具备 FIT4阻尼器、FLOAT空气弹簧及超轻量化叉筒。仅重
+3.92磅，34拥有备受肯定，越野车手所需要良好的操控性並一致的性能。"></textarea>
+                <textarea class="card-textarea" placeholder="·FLOAT EVOL空气弹簧更畅顺·27.5及29轮组选项
+·FIT4或FIT GRIP阻尼器选项
+·15QRx110 Boost及15QRx100车轴选项
+·工厂(Factory)系列型号具有专利Kashima超顺滑镀层"></textarea>
+            </div>
+        </div>
+        <div class="bike-card">
+            <img class="card-img" src="36.png" alt="长途攻略">
+            <div class="card-body">
+                <div class="card-avatar"><img src="山地车俱乐部logo1.jpg"></div>
+                <div class="card-text">
+                    <h3>FOX 36</h3>
+                    <p>也有GRIP</p>
+                </div>
+            </div>
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="屡获殊荣的36应用我们新的FIT GRIP2 4-度可调节气门可而获得巨大的性能提升。配备我们正在申请专利的可变阀门控制(VVC)高/低速回弹调节器，改进的压缩阻尼和更小的摩擦，2019年的36提供了与我们的X2后避震器相匹配的全新性能和可调节性。"></textarea>
+                <textarea class="card-textarea" placeholder="·新的FIT GRIP2阻尼器，4度可调节气门
+·新的最大行程选项:180毫米(27.5)/170毫米(29)·新亮光橙涂料选项
+.FIT4或FIT GRIP阻尼器选项·FLOAT EVOL空气弹簧
+·工厂(Factory)系列型号具有专利Kashima超顺滑镀层"></textarea>
+            </div>
+        </div>
+            <div class="bike-card">
+            <img class="card-img" src="38.png" alt="保养指南">
+            <div class="card-body">
+                <div class="card-avatar"><img src="山地车俱乐部logo1.jpg"></div>
+                <div class="card-text">
+                    <h3>FOX 38</h3>
+                    <p>无可争议的耐力赛领头羊</p>
+                </div>
+            </div>
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="基于fox的经验，我们增加了衬套重叠20mm，推动前后刚度约9%，同时在高速负载下减少摩擦。新拱门进一步优化了扭转刚性，提升转向响应和操控性"></textarea>
+                <textarea class="card-textarea" placeholder="在混乱中保持镇定。当赛道在比赛速度下变得狂野时，38号前叉丝毫不动摇。38优化为160~180mm行程，树立了单冠骑行信心、性能和耐用性的标杆。
+                "></textarea>
+            </div>
+         </div>
+        <div class="bike-card">
+            <img class="card-img" src="40.png" alt="保养指南">
+            <div class="card-body">
+                <div class="card-avatar"><img src="山地车俱乐部logo1.jpg"></div>
+                <div class="card-text">
+                    <h3>FOX 40</h3>
+                    <p>2017年世界杯巡回赛冠军Aaron Gwin的选择</p>
+                </div>
+            </div>
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="通过增加FIT GRIP2减震器，40在性能和控制方面实现了巨大的飞跃。配备我们正在申请专利的可变阀门控制
+(VVC)高/低速回弹调节器，改进的压缩阻尼和更小的摩擦力，40在自行车公园中与在世界杯赛道上驰骋时一样舒适。"></textarea>
+                <textarea class="card-textarea" placeholder="·全新4路高/低速压缩和回弹阻尼的NEW FIT GRIP2减振器
+·全新增强直通轴的新29寸轮选项轴·新亮光橙色涂料选项
+·FLOAT EVOL空气弹簧
+·放气系统，让FOX前叉在任何环境都确保能有一致的性能表现
+·专利Kashima超顺滑镀层减少摩擦"></textarea>
+            </div>
+        </div>
+
+        </div>
+  
+             </div>
+         </div>
+ 
+     <!-- 黑色粒子网格背景JS -->
+     <script>
+         const canvas = document.getElementById('particles-canvas');
+         const ctx = canvas.getContext('2d');
+         let width, height;
+         let particles = [];
+         const particleCount = 120;
+         // 全部改为黑色粒子色系
+         const colors = ['#000000', '#222222', '#444444'];
+         function resizeCanvas() {
+             width = window.innerWidth;
+             height = window.innerHeight;
+             canvas.width = width;
+             canvas.height = height;
+         }
+         window.addEventListener('resize', resizeCanvas);
+         resizeCanvas();
+         // 黑色粒子圆点
+         class Particle {
+             constructor() {
+                 this.x = Math.random() * width;
+                 this.y = Math.random() * height;
+                 this.radius = Math.random() * 0.7 + 0.3;
+                 this.color = colors[Math.floor(Math.random() * colors.length)];
+                 this.speedX = (Math.random() - 0.5) * 1;
+                 this.speedY = (Math.random() - 0.5) * 1;
+             }
+             update() {
+                 this.x += this.speedX;
+                 this.y += this.speedY;
+                 if (this.x < 0 || this.x > width) this.speedX *= -1;
+                 if (this.y < 0 || this.y > height) this.speedY *= -1;
+             }
+             draw() {
+                 ctx.beginPath();
+                 ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                 ctx.fillStyle = this.color;
+                 ctx.fill();
+             }
+         }
+         function initParticles() {
+             particles = [];
+             for (let i = 0; i < particleCount; i++) {
+                 particles.push(new Particle());
+                 }
+         }
+         initParticles();
+         // 黑色半透明粒子连线
+         function drawLines() {
+             for (let a = 0; a < particles.length; a++) {
+                 for (let b = a + 1; b < particles.length; b++) {
+                     const dx = particles[a].x - particles[b].x;
+                     const dy = particles[a].y - particles[b].y;
+                     const dist = Math.sqrt(dx * dx + dy * dy);
+                     if (dist < 130) {
+                         ctx.beginPath();
+                         ctx.strokeStyle = `rgba(0, 0, 0, ${0.25 - dist / 500})`;
+                         ctx.lineWidth = 0.4;
+                         ctx.moveTo(particles[a].x, particles[a].y);
+                         ctx.lineTo(particles[b].x, particles[b].y);
+                         ctx.stroke();
+                     }
+                 }
+             }
+         }
+         function animate() {
+             ctx.clearRect(0, 0, width, height);
+             particles.forEach(p => {
+                 p.update();
+                 p.draw();
+             });
+           drawLines();
+             requestAnimationFrame(animate);
+         }
+         animate();
+     </script>
+ </body>
+ </html>

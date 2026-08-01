@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>电竞护航俱乐部</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gameGold: '#d4af37',
+                        gameDark: '#0a0a12',
+                        gameBlue: '#2563eb',
+                        gameRed: '#ef4444'
+                    },
+                    fontFamily: {
+                        game: ['"Orbitron"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow-gold {
+                text-shadow: 0 0 8px #d4af37, 0 0 16px rgba(212,175,55,0.5);
+            }
+            .avatar-glow {
+                box-shadow: 0 0 12px #d4af37, 0 0 24px rgba(212,175,55,0.4);
+            }
+            .border-glow {
+                box-shadow: 0 0 6px #d4af37 inset;
+            }
+            .animate-float {
+                animation: float 4s ease-in-out infinite;
+            }
+            .animate-pulse-gold {
+                animation: pulseGold 2.5s ease-in-out infinite;
+            }
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&display=swap');
+        body {
+            overflow-x: hidden;
+        }
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at center, #121224 0%, #050508 100%);
+        }
+        @keyframes float {
+            0%,100% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+        }
+        @keyframes pulseGold {
+            0%,100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center text-white font-game relative">
+    <!-- 粒子动态背景画布 -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- 主内容容器 -->
+    <div class="w-[92%] max-w-sm flex flex-col items-center py-10">
+        <!-- 头像区域 -->
+        <div class="animate-float mb-6">
+            <div class="w-40 h-40 rounded-full overflow-hidden avatar-glow border-2 border-gameGold relative">
+                <!-- 替换src为你的俱乐部头像 -->
+                <img src="电竞俱乐部logo.jpg" alt="俱乐部头像" class="w-full h-full object-cover">
+                <div class="absolute inset-0 border-glow rounded-full"></div>
+            </div>
+        </div>
+
+        <!-- 电竞俱乐部名称 -->
+        <h1 class="text-[2.2rem] font-extrabold text-gameGold text-shadow-gold mb-3 text-center animate-pulse-gold">
+            Fight Hustle 电竞俱乐部
+        </h1>
+        <p class="text-gray-300 text-lg mb-10 tracking-widest"></p>
+
+        <!-- 护航宣传模块 -->
+        <div class="w-full bg-black/40 backdrop-blur-md rounded-xl p-6 border border-gameGold/30">
+            <h2 class="text-xl text-gameGold font-bold text-center mb-5 flex items-center justify-center gap-2">
+                <i class="fa fa-shield"></i> 专业打单服务
+            </h2>
+            <div class="space-y-4 text-gray-200">
+                <div class="flex items-center gap-3">
+                    <i class="fa fa-check-circle text-gameGold text-lg"></i>
+                    <span>董事长亲自接单上号打单</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <i class="fa fa-check-circle text-gameGold text-lg"></i>
+                    <span>稳定得吃，零翻车高效率</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <i class="fa fa-check-circle text-gameGold text-lg"></i>
+                    <span>下单即送三件套+一把枪</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <i class="fa fa-check-circle text-gameGold text-lg"></i>
+                    <span>每日1:00-5:00在线接单</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部联系方式（无下单按钮） -->
+        <div class="mt-10 text-center">
+            <p class="text-gray-400 mb-3">联系我们获取护航详情</p>
+            <div class="flex gap-6 justify-center text-gameGold text-2xl">
+                <i class="fa fa-wechat"></i>
+                <i class="fa fa-qq"></i>
+                <i class="fa fa-discord"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- 粒子背景JS -->
+    <script>
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        // 适配屏幕尺寸
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // 粒子类
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.radius = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.8;
+                this.speedY = (Math.random() - 0.5) * 0.8;
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.color = Math.random() > 0.5 ? '#d4af37' : '#60a5fa';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                // 边界回弹
+                if(this.x < 0 || this.x > width) this.speedX *= -1;
+                if(this.y < 0 || this.y > height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color + Math.floor(this.opacity * 255).toString(16).padStart(2, '0');
+                ctx.fill();
+            }
+        }
+
+        // 生成粒子
+        function initParticles() {
+            particles = [];
+            const count = Math.floor((width * height) / 12000);
+            for(let i=0; i<count; i++) particles.push(new Particle());
+        }
+        initParticles();
+
+        // 粒子连线
+        function drawLine(p1, p2) {
+            const dx = p1.x - p2.x;
+            const dy = p1.y - p2.y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if(dist < 100) {
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(212,175,55,${0.3 - dist/350})`;
+                ctx.lineWidth = 0.5;
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            }
+        }
+
+        // 动画循环
+        function animate() {
+            ctx.clearRect(0,0,width,height);
+            particles.forEach(p=>{
+                p.update();
+                p.draw();
+            })
+            // 粒子互相连线
+            for(let a=0; a<particles.length; a++){
+                for(let b=a+1; b<particles.length; b++){
+                    drawLine(particles[a], particles[b]);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>

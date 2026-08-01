@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>手机小游戏合集</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui; -webkit-tap-highlight-color: transparent;}
+body{background:#f4f7fa;padding:12px;min-height:100vh;}
+/* 顶部控制栏 */
+.top-bar{display:flex;gap:10px;margin-bottom:15px;}
+#resetBtn{flex:1;padding:14px;background:#e63946;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:bold;}
+/* 游戏选择横向按钮 */
+.menu-wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:15px;}
+.game-item{padding:10px 4px;background:#2c3f5a;color:#fff;border:0;border-radius:8px;font-size:13px;}
+.game-item.active{background:#0088cc;}
+/* 游戏容器 */
+.game-box{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px #ddd;min-height:85vh;}
+.hide{display:none !important;}
+h3{text-align:center;font-size:22px;margin-bottom:16px;color:#222;}
+input{width:100%;padding:14px;font-size:18px;border:1px solid #ccc;border-radius:8px;margin:8px 0;}
+button{width:100%;padding:14px;font-size:18px;border:0;border-radius:8px;margin:6px 0;}
+canvas{width:100%;border:1px solid #ddd;border-radius:8px;background:#111;display:block;margin:0 auto;}
+/* 游戏6翻牌网格 */
+#wrap6{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:320px;margin:0 auto;}
+#wrap6>div{aspect-ratio:1/1;background:#4488dd;color:#fff;font-size:24px;display:grid;place-items:center;border-radius:6px;}
+/* 华容道 */
+#puzzle9{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:300px;margin:0 auto;}
+#puzzle9>div{aspect-ratio:1/1;font-size:30px;display:grid;place-items:center;border-radius:6px;}
+/* 2048面板 */
+#game3-board{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#bbada0;padding:6px;max-width:340px;margin:0 auto;}
+#game3-board>div{aspect-ratio:1/1;background:#cdc1b4;display:grid;place-items:center;font-size:26px;font-weight:bold;}
+/* 打方块区域 */
+#box2{width:100%;height:320px;border:2px solid #000;position:relative;border-radius:8px;overflow:hidden;}
+#box2>div{width:50px;height:50px;background:red;position:absolute;border-radius:6px;}
+/* 竞速大按钮 */
+#click7{width:220px;height:220px;font-size:32px;background:#0066ff;color:#fff;border-radius:16px;margin:30px auto;display:block;}
+/* 石头剪刀布按钮并排 */
+.btn-group{display:flex;gap:6px;margin:10px 0;}
+.btn-group button{flex:1;}
+</style>
+</head>
+<body>
+<!-- 顶部重置 -->
+<div class="top-bar">
+    <button id="resetBtn">重置当前游戏</button>
+</div>
+
+<!-- 游戏选择横向菜单 -->
+<div class="menu-wrap">
+    <button class="game-item active" data-id="game1">1猜数字</button>
+    <button class="game-item" data-id="game2">2打方块</button>
+    <button class="game-item" data-id="game3">3 2048</button>
+    <button class="game-item" data-id="game4">4贪吃蛇</button>
+    <button class="game-item" data-id="game5">5石头剪刀</button>
+    <button class="game-item" data-id="game6">6记忆翻牌</button>
+    <button class="game-item" data-id="game7">7点击竞速</button>
+    <button class="game-item" data-id="game8">8打砖块</button>
+    <button class="game-item" data-id="game9">9数字华容道</button>
+    <button class="game-item" data-id="game10">10打字测速</button>
+</div>
+
+<!-- 游戏主容器 -->
+<div class="game-box">
+    <!-- 1猜数字 -->
+    <div id="game1">
+        <h3>猜数字 1~100</h3>
+        <div id="tip1" style="font-size:18px;text-align:center;margin:20px 0;">输入数字开始游戏</div>
+        <input type="number" id="num1" min="1" max="100" placeholder="输入数字">
+        <button onclick="guess1()" style="background:#007bff;color:#fff">提交猜测</button>
+    </div>
+
+    <!-- 2打方块 -->
+    <div id="game2" class="hide">
+        <h3>点击打方块</h3>
+        <h4 style="text-align:center;font-size:20px;margin:10px 0;">得分：<span id="score2">0</span></h4>
+        <div id="box2"></div>
+    </div>
+
+    <!-- 3 2048 -->
+    <div id="game3" class="hide">
+        <h3>2048 左滑/←键合并</h3>
+        <div id="game3-board"></div>
+    </div>
+
+    <!-- 4贪吃蛇 -->
+    <div id="game4" class="hide">
+        <h3>贪吃蛇</h3>
+        <h4 style="text-align:center;font-size:20px;margin:10px 0;">分数：<span id="s4">0</span></h4>
+        <canvas id="snake4" width="400" height="400"></canvas>
+        <p style="text-align:center;margin-top:10px;">手机滑动屏幕控制方向</p>
+    </div>
+
+    <!-- 5石头剪刀布 -->
+    <div id="game5" class="hide">
+        <h3>石头剪刀布</h3>
+        <div class="btn-group">
+            <button onclick="play5(0)">石头</button>
+            <button onclick="play5(1)">剪刀</button>
+            <button onclick="play5(2)">布</button>
+        </div>
+        <div id="res5" style="font-size:20px;text-align:center;margin-top:20px;"></div>
+    </div>
+
+    <!-- 6记忆翻牌 -->
+    <div id="game6" class="hide">
+        <h3>记忆翻牌配对</h3>
+        <div id="wrap6"></div>
+    </div>
+
+    <!-- 7点击竞速 -->
+    <div id="game7" class="hide" style="text-align:center;">
+        <h3>10秒点击竞速</h3>
+        <h4 style="font-size:20px;margin:20px 0;">剩余：<span id="t7">10</span>秒 点击：<span id="c7">0</span></h4>
+        <button id="click7" onclick="add7()">点我！</button>
+    </div>
+
+    <!-- 8打砖块 -->
+    <div id="game8" class="hide">
+        <h3>打砖块 左右滑动控制挡板</h3>
+        <canvas id="brick8" width="480" height="320"></canvas>
+    </div>
+
+    <!-- 9数字华容道 -->
+    <div id="game9" class="hide">
+        <h3>3×3数字华容道</h3>
+        <div id="puzzle9"></div>
+    </div>
+
+    <!-- 10打字测速 -->
+    <div id="game10" class="hide">
+        <h3>英文打字测速</h3>
+        <div id="text10" style="padding:12px;border:1px solid #999;border-radius:8px;min-height:80px;font-size:18px;margin:10px 0;"></div>
+        <input id="input10" placeholder="输入上面文字" oninput="check10()">
+        <div id="info10" style="font-size:18px;color:#0066cc;margin-top:10px;text-align:center;"></div>
+    </div>
+</div>
+
+<script>
+let currentGameId = "game1";
+const menuBtns = document.querySelectorAll('.game-item');
+const gamePanels = document.querySelectorAll('[id^="game"]');
+const resetBtn = document.getElementById('resetBtn');
+let touchStartX = 0, touchStartY = 0;
+
+// 菜单切换
+menuBtns.forEach(btn=>{
+    btn.onclick = ()=>{
+        let targetId = btn.dataset.id;
+        currentGameId = targetId;
+        menuBtns.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        gamePanels.forEach(p=>p.classList.add('hide'));
+        document.getElementById(targetId).classList.remove('hide');
+        resetGame(targetId);
+    }
+})
+resetBtn.onclick = ()=>resetGame(currentGameId);
+
+// 触摸滑动控制贪吃蛇
+document.addEventListener('touchstart',e=>{
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+})
+document.addEventListener('touchend',e=>{
+    if(document.getElementById('game4').classList.contains('hide')) return;
+    let endX = e.changedTouches[0].clientX;
+    let endY = e.changedTouches[0].clientY;
+    let dx = endX - touchStartX;
+    let dy = endY - touchStartY;
+    if(Math.abs(dx) > Math.abs(dy)){
+        if(dx>30 && dir4[0]!==-1) dir4 = [1,0];
+        else if(dx<-30 && dir4[0]!==1) dir4 = [-1,0];
+    }else{
+        if(dy>30 && dir4[1]!==-1) dir4 = [0,1];
+        else if(dy<-30 && dir4[1]!==1) dir4 = [0,-1];
+    }
+})
+
+function resetGame(id){
+    switch(id){
+        case 'game1': initGame1(); break;
+        case 'game2': initGame2(); break;
+        case 'game3': initGame3(); break;
+        case 'game4': initGame4(); break;
+        case 'game5': document.getElementById('res5').innerText = ""; break;
+        case 'game6': initGame6(); break;
+        case 'game7': initGame7(); break;
+        case 'game8': initGame8(); break;
+        case 'game9': initGame9(); break;
+        case 'game10': initGame10(); break;
+    }
+}
+
+// 1 猜数字
+let target1, count1;
+function initGame1(){
+    target1 = Math.floor(Math.random()*100)+1;
+    count1 = 0;
+    document.getElementById('tip1').innerText = '输入数字开始游戏';
+    document.getElementById('num1').value = '';
+}
+function guess1(){
+    let v = +document.getElementById('num1').value;
+    count1++;
+    let tip = document.getElementById('tip1');
+    if(v>target1) tip.innerText=`第${count1}次，数字太大`;
+    else if(v<target1) tip.innerText=`第${count1}次，数字太小`;
+    else tip.innerText=`恭喜！${count1}次猜对`;
+}
+initGame1();
+
+// 2 打方块
+let score2, timer2;
+function initGame2(){
+    score2 = 0;
+    document.getElementById('score2').innerText = score2;
+    const box = document.getElementById('box2');
+    box.innerHTML = '';
+    clearInterval(timer2);
+    timer2 = setInterval(createBlock2,800);
+}
+function createBlock2(){
+    const box = document.getElementById('box2');
+    const div = document.createElement('div');
+    div.style.left = Math.random()*(box.clientWidth-50)+'px';
+    div.style.top = Math.random()*(box.clientHeight-50)+'px';
+    div.onclick = ()=>{
+        score2++;
+        document.getElementById('score2').innerText=score2;
+        div.remove();
+    }
+    box.appendChild(div);
+    setTimeout(()=>div.remove(),1000);
+}
+
+//3 2048
+let map3;
+function initGame3(){
+    map3 = Array(4).fill().map(()=>Array(4).fill(0));
+    randAdd3();randAdd3();render3();
+}
+function render3(){
+    const board = document.getElementById('game3-board');
+    board.innerHTML=''
+    for(let i=0;i<4;i++){
+        for(let j=0;j<4;j++){
+            let d=document.createElement('div');
+            d.innerText=map3[i][j]||'';
+            board.appendChild(d)
+        }
+    }
+}
+function randAdd3(){
+    let empty=[];
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++)if(!map3[i][j])empty.push([i,j])
+    if(!empty.length)return;
+    let [x,y]=empty[Math.floor(Math.random()*empty.length)]
+    map3[x][y]=Math.random()>0.5?2:4;
+}
+function moveLeft3(){
+    for(let i=0;i<4;i++){
+        let row=map3[i].filter(v=>v);
+        for(let j=0;j<row.length-1;j++)if(row[j]==row[j+1]){row[j]*=2;row.splice(j+1,1)}
+        while(row.length<4)row.push(0);
+        map3[i]=row;
+    }
+}
+document.onkeydown=e=>{
+    if(document.getElementById('game3').classList.contains('hide'))return;
+    if(e.key==='ArrowLeft'){moveLeft3();randAdd3();render3();}
+}
+//手机左滑2048
+document.addEventListener('touchend',e=>{
+    if(document.getElementById('game3').classList.contains('hide'))return;
+    let ex = e.changedTouches[0].clientX;
+    if(ex - touchStartX < -60){moveLeft3();randAdd3();render3();}
+})
+
+//4 贪吃蛇
+let snake4, dir4, food4, score4, timer4;
+function initGame4(){
+    score4=0;document.getElementById('s4').innerText=score4;
+    snake4=[[10,10]];dir4=[1,0];
+    food4=[Math.floor(Math.random()*20),Math.floor(Math.random()*20)];
+    clearInterval(timer4);
+    timer4=setInterval(gameLoop4,140);
+    draw4();
+}
+function draw4(){
+    const canvas=document.getElementById('snake4');
+    const c=canvas.getContext('2d');
+    const size=20;
+    c.clearRect(0,0,400,400);
+    c.fillStyle='red';c.fillRect(food4[0]*size,food4[1]*size,size-2,size-2)
+    c.fillStyle='#222';
+    snake4.forEach(([x,y])=>c.fillRect(x*size,y*size,size-2,size-2))
+}
+function gameLoop4(){
+    const size=20;
+    let nx=snake4[0][0]+dir4[0],ny=snake4[0][1]+dir4[1];
+    if(nx<0||ny<0||nx>=20||ny>=20||snake4.some(([x,y])=>x==nx&&y==ny)){
+        clearInterval(timer4);
+        alert('游戏结束，得分'+score4);
+        return;
+    }
+    snake4.unshift([nx,ny])
+    if(nx==food4[0]&&ny==food4[1]){
+        score4+=10;document.getElementById('s4').innerText=score4;
+        food4=[Math.floor(Math.random()*20),Math.floor(Math.random()*20)]
+    }else snake4.pop();
+    draw4();
+}
+
+//5 石头剪刀布
+function play5(u){
+    const arr=['石头','剪刀','布'];
+    let c=Math.floor(Math.random()*3);
+    let res;
+    if(u==c)res='平局';
+    else if((u==0&&c==1)||(u==1&&c==2)||(u==2&&c==0))res='你赢';
+    else res='电脑赢';
+    document.getElementById('res5').innerText=`你${arr[u]} 电脑${arr[c]} ${res}`;
+}
+
+//6 记忆翻牌
+function initGame6(){
+    const wrap=document.getElementById('wrap6');wrap.innerHTML='';
+    const data=[1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8];
+    let list=[...data].sort(()=>Math.random()-0.5);
+    let sel=[],lock=false;
+    list.forEach(v=>{
+        let d=document.createElement('div');
+        d.dataset.val=v;d.innerText='?';
+        d.onclick=()=>{
+            if(lock||d.style.background==='#fff')return;
+            d.style.background='#fff';d.style.color='#000';d.innerText=v;
+            sel.push(d);
+            if(sel.length===2){
+                lock=true;
+                setTimeout(()=>{
+                    if(sel[0].dataset.val!=sel[1].dataset.val){
+                        sel.forEach(x=>{
+                            x.style.background='#4488dd';x.style.color='#fff';x.innerText='?'
+                        })
+                    }
+                    sel=[];lock=false;
+                },800)
+            }
+        }
+        wrap.appendChild(d);
+    })
+}
+
+//7 点击竞速
+let count7, time7, timer7;
+function initGame7(){
+    count7=0;time7=10;
+    document.getElementById('c7').innerText=count7;
+    document.getElementById('t7').innerText=time7;
+    clearInterval(timer7);
+    timer7=setInterval(()=>{
+        time7--;document.getElementById('t7').innerText=time7;
+        if(time7<=0){
+            clearInterval(timer7);
+            alert(`时间到！点击${count7}次`);
+        }
+    },1000)
+}
+function add7(){count7++;document.getElementById('c7').innerText=count7;}
+
+//8 打砖块
+let bx8,by8,bvx8,bvy8,px8,pw8,ph8,blocks8,anim8,bs8;
+function initGame8(){
+    cancelAnimationFrame(anim8);
+    const canvas=document.getElementById('brick8');
+    const c=canvas.getContext('2d');
+    bx8=240;by8=160;bs8=6;bvx8=3;bvy8=-3;
+    px8=200;pw8=80;ph8=12;
+    blocks8=[];
+    for(let r=0;r<4;r++)for(let col=0;col<8;col++)blocks8.push({x:col*60,y:r*30,w:58,h:28})
+    canvas.ontouchmove = e=>{
+        e.preventDefault();
+        let rect = canvas.getBoundingClientRect();
+        px8 = e.touches[0].clientX - rect.left - pw8/2;
+    }
+    function loop(){
+        c.clearRect(0,0,480,320)
+        c.fillStyle='#0cf';c.fillRect(px8,300,pw8,ph8)
+        c.beginPath();c.arc(bx8,by8,bs8,0,Math.PI*2);c.fillStyle='#fff';c.fill()
+        c.fillStyle='#f33';
+        blocks8.forEach(b=>c.fillRect(b.x,b.y,b.w,b.h))
+        bx8+=bvx8;by8+=bvy8;
+        if(bx8<bs8||bx8>480-bs8)bvx8*=-1
+        if(by8<bs8)bvy8*=-1
+        if(by8>295&&bx8>px8&&bx8<px8+pw8)bvy8*=-1
+        for(let i=blocks8.length-1;i>=0;i--){
+            let b=blocks8[i];
+            if(bx8>b.x&&bx8<b.x+b.w&&by8>b.y&&by8<b.y+b.h){
+                blocks8.splice(i,1);bvy8*=-1;break;
+            }
+        }
+        if(by8>320){alert('游戏结束');return;}
+        anim8=requestAnimationFrame(loop)
+    }
+    loop();
+}
+
+//9 数字华容道
+let arr9;
+function initGame9(){
+    arr9=[1,2,3,4,5,6,7,8,0];
+    for(let i=0;i<50;i++){
+        let e=arr9.indexOf(0);
+        let dirs=[];
+        let x=Math.floor(e/3),y=e%3;
+        if(x>0)dirs.push(e-3)
+        if(x<2)dirs.push(e+3)
+        if(y>0)dirs.push(e-1)
+        if(y<2)dirs.push(e+1)
+        let r=dirs[Math.floor(Math.random()*dirs.length)]
+        [arr9[e],arr9[r]]=[arr9[r],arr9[e]]
+    }
+    render9();
+}
+function render9(){
+    const wrap=document.getElementById('puzzle9');wrap.innerHTML=''
+    arr9.forEach((v,i)=>{
+        let d=document.createElement('div');
+        d.innerText=v||'';
+        if(v===0) d.style.background='#eee';
+        else {d.style.background='#28a';d.style.color='#fff';}
+        d.onclick=()=>swap9(i);
+        wrap.appendChild(d);
+    })
+}
+function swap9(idx){
+    let e=arr9.indexOf(0);
+    let ei=Math.floor(e/3),ej=e%3;
+    let i=Math.floor(idx/3),j=idx%3;
+    if(Math.abs(ei-i)+Math.abs(ej-j)===1){
+        [arr9[e],arr9[idx]]=[arr9[idx],arr9[e]];
+        render9();
+    }
+}
+
+//10 打字测速
+let target10, start10;
+function initGame10(){
+    const words='the quick brown fox jumps over lazy dog html css javascript game code web canvas fun'.split(' ');
+    target10=words.sort(()=>Math.random()-0.5).slice(0,8).join(' ');
+    document.getElementById('text10').innerText=target10;
+    document.getElementById('input10').value='';
+    document.getElementById('info10').innerText='';
+    start10=null;
+}
+function check10(){
+    let val=document.getElementById('input10').value;
+    if(!start10)start10=Date.now();
+    let info=document.getElementById('info10');
+    if(val===target10){
+        let t=(Date.now()-start10)/1000;
+        let wpm=Math.round(target10.length/5/(t/60));
+        info.innerText=`完成！${t.toFixed(1)}秒，${wpm}字/分钟`;
+    }else{
+        info.innerText=`输入：${val.length}/${target10.length}`;
+    }
+}
+</script>
+</body>
+</html>

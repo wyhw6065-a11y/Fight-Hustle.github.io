@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GUARD DOG</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 40px 15px;
+            position: relative;
+            /* 修改为纯白色背景 */
+            background: #ffffff;
+        }
+        /* 粒子画布铺满全屏底层 */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* 顶部头部区域 */
+        .header-box {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        /* 顶部大圆头像 黑色边框 */
+        .top-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 4px solid #222222;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin: 0 auto 16px;
+        }
+        .top-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .header-title {
+            font-size: 36px;
+            color: #111111;
+            letter-spacing: 3px;
+            text-shadow: none;
+            margin-bottom: 24px;
+        }
+
+        /* 卡片容器 单列竖排 加大卡片间距 gap改为40px */
+        .card-container {
+            max-width: 520px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+        /* 手机适配 */
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 26px;
+            }
+            .top-avatar {
+                width: 110px;
+                height: 110px;
+            }
+            /* 移动端卡片间距适配调小一点 */
+            .card-container {
+                gap: 30px;
+            }
+        }
+
+        /* 白底适配浅色毛玻璃卡片 */
+        .bike-card {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.75), rgba(240, 240, 240, 0.65));
+            backdrop-filter: blur(6px);
+            transition: 0.3s ease;
+        }
+        .bike-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 0 24px rgba(0, 0, 0, 0.18);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(245, 245, 245, 0.8));
+        }
+        .card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+        .card-body {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .card-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid #333333;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .card-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .card-text h3 {
+            color: #111111;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        .card-text p {
+            color: #444444;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        /* 新增卡片底部文本框样式 */
+        .card-textarea-wrap {
+            padding: 0 16px 16px;
+        }
+        .card-textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(4px);
+            color: #222;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+            margin-bottom: 12px;
+        }
+        .card-textarea:last-child {
+            margin-bottom: 0;
+        }
+        .card-textarea::placeholder {
+            color: #777777;
+        }
+        .card-textarea:focus {
+            border-color: #222;
+            box-shadow: 0 0 8px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子网格背景画布 -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- 页面顶部：头像+俱乐部标题 -->
+    <div class="header-box">
+        <div class="top-avatar">
+            <img src="dog.jpg" alt="俱乐部头像">
+        </div>
+        <h1 class="header-title">GUARD DOG</h1>
+    </div>
+
+    <!-- 卡片区域 -->
+    <div class="card-container">
+        <div class="bike-card">
+            <img class="card-img" src="松狮.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="dog.jpg" alt="logo"></div>
+                <div class="card-text">
+                    <h3>GUARD DOG-松狮</h3>
+                    <p>软尾山地车</p>
+                    <p>¥3899</p>
+                </div>
+            </div>
+            <!-- 文本输入区域 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="【新品】看门狗2松狮软尾山地车气叉四活塞油刹ecc花鼓越野自行车"></textarea>
+            </div>
+        </div>
+     <div class="bike-card">
+            <img class="card-img" src="杜高.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="dog.jpg" alt="logo"></div>
+                <div class="card-text">
+                    <h3>GUARD DOG-杜高</h3>
+                    <p>软尾山地车</p>
+                    <p>¥7099</p>
+                </div>
+            </div>
+         
+            <!-- 文本输入区域 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="看门狗2杜高双肩软尾山地车飞包越野刷楼梯减震油刹单车"></textarea>
+            </div>
+        </div>
+     <div class="bike-card">
+            <img class="card-img" src="哈士奇.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="dog.jpg" alt="logo"></div>
+                <div class="card-text">
+                    <h3>GUARD DOG-哈士奇</h3>
+                    <p>软尾山地车</p>
+                    <p>¥3199</p>
+                </div>
+            </div>
+            <!-- 文本输入区域 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="GUARD DOG Z2026款看门狗2哈士奇软尾山地车干坠越野刷楼梯自行车"></textarea>
+            </div>
+        </div>
+     <div class="bike-card">
+            <img class="card-img" src="萨摩耶.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="dog.jpg" alt="logo"></div>
+                <div class="card-text">
+                    <h3>GUARD DOG-萨摩耶</h3>
+                    <p>软尾山地车</p>
+                    <p>¥3699</p>
+                </div>
+            </div>
+            <!-- 文本输入区域 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="GUARD DOG Z 看门狗2萨摩耶四活塞油碟ecc桶轴26寸土坡车"></textarea>
+            </div>
+        </div>
+    
+     <div class="bike-card">
+            <img class="card-img" src="高加索.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="dog.jpg" alt="logo"></div>
+                <div class="card-text">
+                    <h3>GUARD DOG-高加索pro</h3>
+                    <p>软尾山地车</p>
+                    <p>¥4099</p>
+                </div>
+            </div>
+            <!-- 文本输入区域 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="看门狗2高加索pro软尾山地车气叉油刹高强度越野刷楼梯"></textarea>
+            </div>
+        </div>
+    
+     <div class="bike-card">
+            <img class="card-img" src="边牧.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="dog.jpg" alt="logo"></div>
+                <div class="card-text">
+                    <h3>GUARD DOG-边牧AM</h3>
+                    <p>硬尾山地车</p>
+                    <p>¥2199</p>
+                </div>
+            </div>
+            <!-- 文本输入区域 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="26款看门狗2边牧AM动作飞包刷街车骑行炫酷下楼梯变速山地土坡车"></textarea>
+            </div>
+        </div>
+    
+     <div class="bike-card">
+            <img class="card-img" src="罗威纳.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="dog.jpg" alt="logo"></div>
+                <div class="card-text">
+                    <h3>GUARD DOG-罗威纳pro</h3>
+                    <p>软尾山地车</p>
+                    <p>¥6099</p>
+                </div>
+            </div>
+            <!-- 文本输入区域 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="看门狗2罗威纳pro软尾山地车气叉油刹高强度越野飞包自行车"></textarea>
+            </div>
+        </div>
+   
+     <div class="bike-card">
+            <img class="card-img" src="杜宾.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="dog.jpg" alt="logo"></div>
+                <div class="card-text">
+                    <h3>GUARD DOG-杜宾</h3>
+                    <p>软尾山地车</p>
+                    <p>¥5099</p>
+                </div>
+            </div>
+            <!-- 文本输入区域 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="看门狗2杜宾软尾山地车气叉油刹27.5寸11速干坠越野刷楼梯"></textarea>
+            </div>
+        </div>
+    
+     <div class="bike-card">
+            <img class="card-img" src="柯基.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="dog.jpg" alt="logo"></div>
+                <div class="card-text">
+                    <h3>GUARD DOG-柯基</h3>
+                    <p>软尾山地车</p>
+                    <p>¥3399</p>
+                </div>
+            </div>
+            <!-- 文本输入区域 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="看门狗2柯基24寸软尾山地车飞包越野青少年男女自行车"></textarea>
+            </div>
+        </div>
+    
+     <div class="bike-card">
+            <img class="card-img" src="德牧.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="dog.jpg" alt="logo"></div>
+                <div class="card-text">
+                    <h3>GUARD DOG-德牧</h3>
+                    <p>硬尾山地车</p>
+                    <p>¥1680</p>
+                </div>
+            </div>
+            <!-- 文本输入区域 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="26款看门狗2德牧动作飞包刷街车炫酷下楼梯单速山地土坡车骑行"></textarea>
+            </div>
+        </div>
+    
+     <div class="bike-card">
+            <img class="card-img" src="阿拉斯加.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="dog.jpg" alt="logo"></div>
+                <div class="card-text">
+                    <h3>GUARD DOG-阿拉斯加</h3>
+                    <p>软尾山地车</p>
+                    <p>¥4399</p>
+                </div>
+            </div>
+            <!-- 文本输入区域 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="看门狗2阿拉斯加软尾土坡车骑行自行车青少年男女山地车"></textarea>
+            </div>
+        </div>
+   
+     <div class="bike-card">
+            <img class="card-img" src="卡斯罗.png" alt="骑行路线">
+            <div class="card-body">
+                <div class="card-avatar"><img src="dog.jpg" alt="logo"></div>
+                <div class="card-text">
+                    <h3>GUARD DOG-卡斯罗</h3>
+                    <p>硬尾山地车</p>
+                    <p>¥2199</p>
+                </div>
+            </div>
+            <!-- 文本输入区域 -->
+            <div class="card-textarea-wrap">
+                <textarea class="card-textarea" placeholder="看门狗2卡斯罗硬尾土坡车山地动作刷街车炫酷单速自行车"></textarea>
+            </div>
+        </div>
+    
+ </div>
+
+     <!-- 黑色粒子网格背景JS -->
+     <script>
+         const canvas = document.getElementById('particles-canvas');
+         const ctx = canvas.getContext('2d');
+         let width, height;
+         let particles = [];
+         const particleCount = 120;
+         // 黑色粒子色系
+         const colors = ['#000000', '#222222', '#444444'];
+         function resizeCanvas() {
+             width = window.innerWidth;
+             height = window.innerHeight;
+             canvas.width = width;
+             canvas.height = height;
+         }
+         window.addEventListener('resize', resizeCanvas);
+         resizeCanvas();
+         // 黑色粒子圆点
+         class Particle {
+             constructor() {
+                 this.x = Math.random() * width;
+                 this.y = Math.random() * height;
+                 this.radius = Math.random() * 0.7 + 0.3;
+                 this.color = colors[Math.floor(Math.random() * colors.length)];
+                 this.speedX = (Math.random() - 0.5) * 1;
+                 this.speedY = (Math.random() - 0.5) * 1;
+             }
+             update() {
+                 this.x += this.speedX;
+                 this.y += this.speedY;
+                 if (this.x < 0 || this.x > width) this.speedX *= -1;
+                 if (this.y < 0 || this.y > height) this.speedY *= -1;
+             }
+             draw() {
+                 ctx.beginPath();
+                 ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                 ctx.fillStyle = this.color;
+                 ctx.fill();
+             }
+         }
+         function initParticles() {
+             particles = [];
+             for (let i = 0; i < particleCount; i++) {
+                 particles.push(new Particle());
+             }
+         }
+         initParticles();
+         // 黑色半透明粒子连线
+         function drawLines() {
+             for (let a = 0; a < particles.length; a++) {
+                 for (let b = a + 1; b < particles.length; b++) {
+                     const dx = particles[a].x - particles[b].x;
+                     const dy = particles[a].y - particles[b].y;
+                     const dist = Math.sqrt(dx * dx + dy * dy);
+                     if (dist < 130) {
+                         ctx.beginPath();
+                         ctx.strokeStyle = `rgba(0, 0, 0, ${0.25 - dist / 500})`;
+                         ctx.lineWidth = 0.4;
+                         ctx.moveTo(particles[a].x, particles[a].y);
+                         ctx.lineTo(particles[b].x, particles[b].y);
+                         ctx.stroke();
+                     }
+                 }
+             }
+         }
+         function animate() {
+             ctx.clearRect(0, 0, width, height);
+             particles.forEach(p => {
+                 p.update();
+                 p.draw();
+             });
+             drawLines();
+             requestAnimationFrame(animate);
+         }
+         animate();
+     </script>
+ </body>
+ </html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>更新日志 - 蓝色粒子网格背景</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: system-ui, sans-serif;
+            background-color: #00071a;
+            overflow-x: hidden;
+        }
+        /* 粒子画布固定底层 */
+        #canvasBg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -10;
+        }
+        /* 日志卡片样式 */
+        .log-card {
+            background: linear-gradient(135deg, rgba(22, 90, 200, 0.18), rgba(10, 50, 120, 0.08));
+            border: 1px solid rgba(70, 165, 255, 0.35);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 22px;
+            transition: 0.25s all ease;
+        }
+        .log-card:active {
+            transform: scale(0.97);
+            box-shadow: 0 0 25px rgba(70, 165, 255, 0.45);
+        }
+        .time-label {
+            color: #66c2ff;
+            text-shadow: 0 0 10px rgba(70, 165, 255, 0.7);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="text-slate-100 pb-20">
+    <!-- 粒子画布 -->
+    <canvas id="canvasBg"></canvas>
+
+    <div class="w-[94%] mx-auto pt-14">
+        <div class="text-center mb-12">
+            <h1 class="text-3xl font-bold text-[#66c2ff] tracking-widest">更新日志</h1>
+            <p class="text-blue-200/55 mt-2 text-sm">VERSION UPDATE LOG</p>
+        </div>
+
+        <div class="flex flex-col gap-5">
+            <div class="log-card">
+                <div class="time-label text-sm mb-3">2026.06.27 ｜ 页面重做修复</div>
+                <div class="text-sm text-blue-50/95 leading-loose">
+                    <p>✨ 修复粒子背景不渲染失效问题</p>
+                    <p>✨ 优化粒子数量与连线距离，效果更明显</p>
+                    <p>✨ 增强卡片发光与磨砂质感</p>
+                    <p>✨ 适配所有手机尺寸，无卡顿</p>
+                </div>
+            </div>
+
+            <div class="log-card">
+                <div class="time-label text-sm mb-3">2026.06.25 ｜ 功能优化</div>
+                <div class="text-sm text-blue-50/95 leading-loose">
+                    <p>✅ 提升页面加载速度</p>
+                    <p>✅ 微调粒子移动速度，更柔和</p>
+                    <p>✅ 优化文字显示对比度</p>
+                </div>
+            </div>
+
+            <div class="log-card">
+                <div class="time-label text-sm mb-3">2026.06.20 ｜ 初始搭建</div>
+                <div class="text-sm text-blue-50/95 leading-loose">
+                    <p>✅ 完成更新日志页面基础框架</p>
+                    <p>✅ 搭建粒子网格背景底层代码</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvasBg');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particleList = [];
+        const particleCount = 130;
+        const connectDistance = 140;
+
+        // 适配窗口大小
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // 粒子构造函数
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.radius = Math.random() * 1.6 + 0.4;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.speedY = (Math.random() - 0.5) * 0.4;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                // 边界反弹
+                if (this.x <= 0 || this.x >= width) this.speedX *= -1;
+                if (this.y <= 0 || this.y >= height) this.speedY *= -1;
+            }
+            render() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(85, 178, 255, 0.85)';
+                ctx.fill();
+            }
+        }
+
+        // 初始化粒子
+        function createParticles() {
+            particleList = [];
+            for (let i = 0; i < particleCount; i++) {
+                particleList.push(new Particle());
+            }
+        }
+        createParticles();
+
+        // 绘制粒子连线网格
+        function drawConnectLine(p1, p2) {
+            const dx = p1.x - p2.x;
+            const dy = p1.y - p2.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            if (distance < connectDistance) {
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(80, 170, 255, ${0.32 - distance / 520})`;
+                ctx.lineWidth = 0.3;
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            }
+        }
+
+        // 主动画循环
+        function animateLoop() {
+            ctx.clearRect(0, 0, width, height);
+            particleList.forEach(item => {
+                item.update();
+                item.render();
+            });
+            // 遍历连线
+            for (let i = 0; i < particleList.length; i++) {
+                for (let j = i + 1; j < particleList.length; j++) {
+                    drawConnectLine(particleList[i], particleList[j]);
+                }
+            }
+            requestAnimationFrame(animateLoop);
+        }
+        animateLoop();
+    </script>
+</body>
+</html>
